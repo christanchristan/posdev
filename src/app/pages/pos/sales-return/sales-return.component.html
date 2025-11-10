@@ -1,0 +1,226 @@
+<!-- BEGIN pos -->
+<card class="pos pos-vertical" id="pos">
+  <!-- BEGIN pos-container -->
+  <card-body class="pos-container">
+    <!-- BEGIN pos-header -->
+    <div class="pos-header">
+      <div class="logo">
+        <a routerLink="/pos/counter-checkout">
+          <div class="logo-img">
+            <i class="bi bi-x-diamond" style="font-size: 1.5rem"></i>
+          </div>
+          <div class="logo-text">Pine & Dine</div>
+        </a>
+      </div>
+      <div class="time" id="time">{{ getTime() }}</div>
+      <div class="nav">
+        <div class="nav-item">
+          <a routerLink="/pos/kitchen-order" class="nav-link">
+            <i class="bi bi-bootstrap-reboot nav-icon"></i>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a routerLink="/pos/table-booking" class="nav-link">
+            <i class="bi bi-calendar-date nav-icon"></i>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a routerLink="/pos/menu-stock" class="nav-link">
+            <i class="bi bi-pie-chart nav-icon"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <!-- END pos-header -->
+
+    <!-- BEGIN pos-content -->
+    <div class="pos-content">
+      <div
+        class="container"
+        *ngIf="
+          storedUserType == 'POS Owner' || storedUserType == 'Company Admin'
+        "
+      >
+        <div class="form-group mb-3">
+          <!-- <form #f="ngForm" [formGroup]="form" id="productForm"> -->
+          <form #f="ngForm" id="userForm">
+            <div class="row">
+              <div class="col-sm-6" *ngIf="storedUserType == 'POS Owner'">
+                <label for="companyId" class="form-label">Company</label>
+                <select
+                  class="form-select"
+                  id="companyId"
+                  #companyId
+                  name="companyId"
+                  appSelect2
+                  (onSelectionChange)="onCompanyChange($event)"
+                  formControlName="companyId"
+                  data-placeholder="Choose Company"
+                  required
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let company of companies"
+                    [value]="company.id"
+                  >
+                    {{ company.name }}
+                  </option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="roleId" class="form-label">Store</label>
+                <select
+                  class="form-select"
+                  id="storeId"
+                  name="storeId"
+                  appSelect2
+                  (onSelectionChange)="onStoreChange($event)"
+                  formControlName="storeId"
+                  data-placeholder="Choose Store"
+                  required
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let store of filteredStores"
+                    [value]="store.id"
+                  >
+                    {{ store.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <ng-scrollbar class="pos-content-container h-100 p-0">
+        <ng-container *ngIf="kitchenOrder?.length! > 0">
+          <div class="pos-task" *ngFor="let order of kitchenOrder">
+            <div class="pos-task-info">
+              <div class="h3 mb-1">Table {{ order.tableNo }}</div>
+              <div class="mb-3">Order No: #{{ order.orderNo }}</div>
+              <div class="mb-2">
+                <span
+                  class="badge fs-14px"
+                  [ngClass]="{
+                    'bg-theme text-black': order.orderStatus != 'Completed',
+                    'bg-gray-500 text-white': order.orderStatus == 'Completed'
+                  }"
+                >
+                  Order Type: {{ order.orderType }}</span
+                >
+              </div>
+              <div *ngIf="order.orderTime">
+                Order Time:
+                <span [ngClass]="{ 'text-danger fw-bold': order.urgent }">{{
+                  formatTime(order.orderTime)
+                }}</span>
+              </div>
+              <br />
+              <div>
+                <button class="btn btn-theme" (click)="returnSales(order)">
+                  Return Sales
+                </button>
+              </div>
+            </div>
+            <div class="pos-task-body">
+              <!-- <div class="fs-16px mb-3">
+                Completed: ({{ getTotalCompletedItems(order.items) }}/{{
+                  order.items.length
+                }})
+              </div> -->
+              <div class="row gx-4">
+                <div class="col-lg-3 pb-4" *ngFor="let item of order.items">
+                  <div
+                    class="pos-task-product"
+                    [ngClass]="{
+                      completed:
+                        item.status == 'Completed' || item.status == 'Cancelled'
+                    }"
+                  >
+                    <div class="pos-task-product-img">
+                      <div
+                        class="cover"
+                        [style]="{
+                          backgroundImage:
+                            'url(' + prodImageUrl + '/' + item.image + ')'
+                        }"
+                      ></div>
+
+                      <div class="caption" *ngIf="item.status == 'Completed'">
+                        <div>Completed</div>
+                      </div>
+                      <div class="caption" *ngIf="item.status == 'Cancelled'">
+                        <div>Return</div>
+                      </div>
+                    </div>
+                    <div class="pos-task-product-info">
+                      <div class="flex-1">
+                        <div class="d-flex mb-2">
+                          <div class="h5 mb-0 flex-1">{{ item.title }}</div>
+                          <div class="h5 mb-0">x{{ item.quantity }}</div>
+                        </div>
+                        <div *ngFor="let note of item.note">- {{ note }}</div>
+                      </div>
+                    </div>
+                    <div class="pos-task-product-action">
+                      <!-- <a
+                        href="#"
+                        class="btn btn-theme"
+                        (click)="setItemStatus($event, item, 'Completed')"
+                        [ngClass]="{
+                          disabled:
+                            item.status == 'Completed' ||
+                            item.status == 'Cancelled'
+                        }"
+                      >
+                        Return
+                      </a> -->
+                      <label>Return Amount</label>
+
+                      <div class="d-flex">
+                        <a
+                          href="#"
+                          class="btn btn-outline-theme btn-sm"
+                          (click)="deductQty($event, item.quantity, item.id)"
+                        >
+                          <i class="fa fa-minus"></i
+                        ></a>
+
+                        <input
+                          type="text"
+                          [(ngModel)]="item.qty"
+                          class="form-control w-50px form-control-sm mx-2 bg-white bg-opacity-25 text-center"
+                        />
+                        <a
+                          href="#"
+                          class="btn btn-outline-theme btn-sm"
+                          (click)="addQty($event, item.quantity, item.id)"
+                          ><i class="fa fa-plus"></i
+                        ></a>
+                      </div>
+                      <br />
+                      <!-- <a
+                        href="#"
+                        class="btn btn-outline-default"
+                        (click)="setItemStatus($event, item, 'Cancelled')"
+                      >
+                        Return All
+                      </a> -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <div class="px-3 py-5 text-center" *ngIf="kitchenOrder?.length! <= 0">
+          No order found
+        </div>
+      </ng-scrollbar>
+    </div>
+    <!-- END pos-content -->
+  </card-body>
+  <!-- END pos-container -->
+</card>
+<!-- END pos -->

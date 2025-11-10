@@ -1,0 +1,330 @@
+<div>
+  <div class="progress" *ngIf="busy">
+    <div
+      class="progress-bar progress-bar-striped progress-bar-animated"
+      role="progressbar"
+      aria-valuenow="75"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      style="width: 100%"
+    ></div>
+  </div>
+  <br />
+
+  <div class="row">
+    <div class="col-sm-9">
+      <h2 class="center">Sales Reports</h2>
+      <br />
+    </div>
+    <div class="col-sm-2">
+      <button
+        type="submit"
+        class="btn btn-outline-primary w-100 float-right"
+        (click)="generateReport()"
+      >
+        Generate
+      </button>
+    </div>
+  </div>
+  <div class="form-group mb-3">
+    <form #f="ngForm" [formGroup]="form" id="salesOrderForm">
+      <div class="row">
+        <div class="col-sm-3">
+          <label for="companyId" class="form-label">Company</label>
+          <select
+            class="form-select"
+            id="companyId"
+            #companyId
+            name="companyId"
+            formControlName="companyId"
+            placeholder="Company"
+            required
+          >
+            <option value="" disabled selected>Choose Company</option>
+            <option *ngFor="let company of companies" [value]="company.id">
+              {{ company.name }}
+            </option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="reference">Sales Code</label>
+          <input
+            type="name"
+            class="form-control"
+            id="salesCode"
+            placeholder="REF0001..."
+            value=""
+            formControlName="salesCode"
+          />
+          <div
+            *ngIf="
+              !form.get('salesCode')?.valid && form.get('salesCode')?.touched
+            "
+            class="help-block"
+          >
+            Sales Code is required
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <label for="fromDate" class="form-label">From Date</label>
+          <input
+            type="date"
+            class="form-control"
+            placeholder="salesDate 2021-21-21"
+            (input)="onfromDateSelected($event)"
+            formControlName="from"
+          />
+        </div>
+        <div class="col-sm-3">
+          <label for="toDate" class="form-label">To Date</label>
+          <input
+            type="date"
+            class="form-control"
+            (input)="ontoDateSelected($event)"
+            formControlName="to"
+          />
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row mb-3">
+  <button
+    type="submit"
+    class="btn btn-outline-primary col-sm-1 float-right"
+    style="margin-right: 10px"
+    (click)="exportExcel()"
+  >
+    <i class="bi bi-file-earmark-spreadsheet-fill"></i> Excel
+  </button>
+  <button
+    type="submit"
+    class="btn btn-outline-primary col-sm-1 ml-3 float-right"
+    printSectionId="table-data"
+    ngxPrint
+    [useExistingCss]="true"
+  >
+    <i class="bi bi-file-pdf"></i> PDF
+  </button>
+  <div class="col-md-auto float-right"></div>
+</div>
+<div id="table-data">
+  <h4>Sales Report</h4>
+  <table class="table table-hover mt-3">
+    <thead class="table-light">
+      <tr>
+        <th>Transaction Ref</th>
+        <th>sales Code</th>
+        <th>Restaurant Table</th>
+        <th>Total Amount</th>
+        <th>Customer Name</th>
+        <th>Created On</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let sales of salesOrder!">
+        <td>{{ sales.transactionId }}</td>
+        <td>{{ sales.salesCode }}</td>
+        <td>{{ sales.restaurantTable }}</td>
+        <td>{{ sales.totalAmount }}</td>
+        <td>{{ sales.customer.name }}</td>
+        <td>{{ sales.createdOn | date : "short" }}</td>
+        <td>
+          <button
+            mat-icon-button
+            class="btn btn-outline-success me-3"
+            matTooltip="View"
+            (click)="view(sales)"
+          >
+            <i class="bi bi-eye icon-xxl"></i>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<!-- Pagination -->
+<div class="row justify-content-between">
+  <div class="col-md-auto">
+    <select class="form-select" (change)="setPageSize($event)">
+      <option value="10">10 per page</option>
+      <option value="50">50 per page</option>
+      <option value="100">100 per page</option>
+      <option value="250">250 per page</option>
+      <option value="500">500 per page</option>
+    </select>
+  </div>
+  <div class="col-md-auto">
+    <nav aria-label="Page navigation">
+      <ul class="pagination justify-content-end">
+        <li class="page-item">
+          <a
+            class="page-link"
+            aria-label="Previous"
+            (click)="setPageRangeSubtract(1)"
+          >
+            <span aria-hidden="true">&laquo;</span>
+          </a>
+        </li>
+        <li class="page-item">
+          <a
+            class="page-link"
+            aria-label="Previous"
+            (click)="setPageRangeSubtract(page - 10)"
+          >
+            <span aria-hidden="true">&laquo;</span>
+          </a>
+        </li>
+
+        <!-- Use ngClass to conditionally apply a class based on the current page -->
+        <li
+          class="page-item"
+          *ngFor="
+            let currentPage of pages | slice : startPage - 1 : endPage;
+            let i = index
+          "
+          [class.active]="page === i + startPage"
+        >
+          <a class="page-link" (click)="setCurrentPage(i + startPage)">{{
+            i + startPage
+          }}</a>
+        </li>
+
+        <!-- Add more page numbers as needed -->
+        <li class="page-item">
+          <a
+            class="page-link"
+            aria-label="Next"
+            (click)="setPageRangeAdd(page)"
+          >
+            <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+        <li class="page-item">
+          <a
+            class="page-link"
+            aria-label="Next"
+            (click)="setPageRangeAdd(pages.length - 1)"
+          >
+            <span aria-hidden="true">&raquo;</span>
+          </a>
+        </li>
+        <!-- Set page range -->
+      </ul>
+      <ul class="pagination justify-content-end">
+        <li class="page-item">
+          <p>Showing page {{ page }} of {{ this.pages.length }}</p>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<!-- View Modal -->
+
+<ng-template #viewModal let-modal>
+  <div class="ml-auto">
+    <!-- Adjust padding and size of the button for better appearance -->
+    <button
+      type="submit"
+      class="btn btn-outline-primary"
+      printSectionId="preview-data"
+      ngxPrint
+      [useExistingCss]="true"
+      style="margin: 8px"
+    >
+      <i class="bi bi-file-pdf"></i> PDF
+    </button>
+  </div>
+  <div class="modal-dialog modal-lg" id="preview-data">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="viewModalLabel">Sales Details</h3>
+
+        <button
+          type="button"
+          class="btn-close"
+          (click)="modal.dismiss('Cross click')"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6">
+            <h4>{{ sales?.transactionId }}</h4>
+          </div>
+          <div class="col-md-6">
+            <p>
+              Sales Code | Restaurant Table: {{ sales?.salesCode }} |
+              {{ sales?.restaurantTable }}
+            </p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <p>Description: {{ sales?.description }}</p>
+          </div>
+          <div class="col-md-6">
+            <p>Company: {{ sales?.company?.name }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <p>Store: {{ sales?.store?.name }}</p>
+          </div>
+          <div class="col-md-6">
+            <p>Customer: {{ sales?.customer?.name }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <table class="table table-hover mt-3">
+              <thead class="table-light">
+                <tr>
+                  <th>Product Name</th>
+                  <th>Quantity</th>
+                  <th>Code</th>
+                  <th>Sales Price</th>
+                  <th>Total Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let product of sales?.products">
+                  <td>{{ product.name }}</td>
+                  <td>{{ product.quantity }}</td>
+                  <td>{{ product.code }}</td>
+                  <td>{{ product.salesPrice }}</td>
+                  <td>{{ product.totalAmount }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col-md-12">
+            <table class="table table-hover mt-3">
+              <thead class="table-light">
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>Account Number</th>
+                  <th>Credit</th>
+                  <th>Debit</th>
+                  <th>Transfer Type</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let transactions of sales?.transactions">
+                  <td>{{ transactions.transactionId }}</td>
+                  <td>{{ transactions.accNo }}</td>
+                  <td>{{ transactions.credit }}</td>
+                  <td>{{ transactions.debit }}</td>
+                  <td>{{ transactions.transType }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

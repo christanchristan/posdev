@@ -1,0 +1,8 @@
+@import '~lity/dist/lity.min.css';
+.activeUser {
+    color: #36a98b !important;
+}
+
+.inactiveUser {
+    color: red !important;
+}

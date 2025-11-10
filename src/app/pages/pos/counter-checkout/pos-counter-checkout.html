@@ -1,0 +1,531 @@
+<!--loading -->
+<div class="progress" *ngIf="busy">
+  <div
+    class="progress-bar progress-bar-striped progress-bar-animated"
+    role="progressbar"
+    aria-valuenow="75"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    style="width: 100%"
+  ></div>
+</div>
+
+<!-- BEGIN pos -->
+<card
+  class="pos pos-vertical"
+  id="pos"
+  [ngClass]="{ 'pos-mobile-sidebar-toggled': mobileSidebarToggled }"
+>
+  <!-- BEGIN pos-container -->
+  <card-body class="pos-container">
+    <!-- BEGIN pos-header -->
+    <div class="pos-header">
+      <div class="logo">
+        <a routerLink="/pos/counter-checkout">
+          <div class="logo-img">
+            <i class="bi bi-x-diamond" style="font-size: 1.5rem"></i>
+          </div>
+          <div class="logo-text">Pine & Dine</div>
+        </a>
+      </div>
+      <!-- choose company -->
+
+      <div class="container" *ngIf="storedUserType == 'POS Owner'">
+        <select
+          class="form-select"
+          id="companyId"
+          #companyId
+          name="companyId"
+          appSelect2
+          (onSelectionChange)="onCompanyChange($event)"
+          data-placeholder="Choose Company"
+          required
+        >
+          <option></option>
+          <option *ngFor="let company of companies" [value]="company.id">
+            {{ company.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="time" id="time">{{ getTime() }}</div>
+
+      <!-- choose store -->
+      <div
+        class="container"
+        *ngIf="storedUserType == 'POS Owner' || storedUserType == 'Company Admin'"
+      >
+        <select
+          class="form-select"
+          id="storeId"
+          name="storeId"
+          (onSelectionChange)="onStoreChange($event)"
+          appSelect2
+          data-placeholder="Choose Store"
+          required
+        >
+          <option></option>
+          <option *ngFor="let store of filteredStores" [value]="store.id">
+            {{ store.name }}
+          </option>
+        </select>
+      </div>
+
+      <!-- <div class="nav">
+        <div class="nav-item">
+          <a routerLink="/pos/kitchen-order" class="nav-link">
+            <i class="bi bi-bootstrap-reboot nav-icon"></i>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a routerLink="/pos/table-booking" class="nav-link">
+            <i class="bi bi-calendar-date nav-icon"></i>
+          </a>
+        </div>
+        <div class="nav-item">
+          <a routerLink="/pos/menu-stock" class="nav-link">
+            <i class="bi bi-pie-chart nav-icon"></i>
+          </a>
+        </div>
+      </div> -->
+    </div>
+    <!-- END pos-header -->
+
+    <!-- BEGIN pos-content -->
+
+    <!-- form -->
+    <!-- <div
+      class="container"
+      *ngIf="
+    storedUserType == 'POS Owner' || storedUserType == 'Company Admin'
+  "
+    >
+      <div class="form-group mb-3">
+        <form id="userForm">
+          <div class="row">
+            <div class="col-sm-6" *ngIf="storedUserType == 'POS Owner'">
+              <label for="companyId" class="form-label">Company</label>
+              <select
+                class="form-select"
+                id="companyId"
+                #companyId
+                name="companyId"
+                (change)="onCompanyChange($event)"
+                placeholder="Company"
+                required
+              >
+                <option value="" disabled selected>Choose Company</option>
+                <option *ngFor="let company of companies" [value]="company.id">
+                  {{ company.name }}
+                </option>
+              </select>
+            </div>
+            <div class="col-sm-6">
+              <label for="roleId" class="form-label">Store</label>
+              <select
+                class="form-select"
+                id="storeId"
+                name="storeId"
+                (change)="onStoreChange($event)"
+                placeholder="Store"
+                required
+              >
+                <option value="" disabled selected>Choose Store</option>
+                <option *ngFor="let store of filteredStores" [value]="store.id">
+                  {{ store.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div> -->
+
+    <div class="pos-content overflow-hidden">
+      <!--  -->
+
+      <div class="pos">
+        <div class="pos-container">
+          <!-- BEGIN pos-counter-content -->
+          <div class="pos-content h-100">
+            <ng-scrollbar>
+              <div class="pos-content-container p-3 h-100">
+                <div class="row gx-3">
+                  <ng-container *ngIf="tables!.length > 0">
+                    <div
+                      class="col-xl-3 col-lg-4 col-md-6 pb-3"
+                      *ngFor="let table of tables"
+                    >
+                      <card
+                        class="pos-checkout-table"
+                        [ngClass]="{
+												'selected': table.selected,
+												'available': !table.orders && table.status != 'Reserved', 
+												'in-use': table.orders, 
+												'disabled': table.status == 'Reserved' 
+											}"
+                      >
+                        <!-- href="#" -->
+                        <a
+                          class="pos-checkout-table-container"
+                          (click)="toggleTable($event, table)"
+                        >
+                          <div class="pos-checkout-table-header">
+                            <div class="status">
+                              <i class="bi bi-circle-fill"></i>
+                            </div>
+                            <div class="fw-bold">Table</div>
+                            <div class="fw-bold display-6">
+                              {{ table.tableNo }}
+                            </div>
+                            <div class="text-inverse text-opacity-50">
+                              <span *ngIf="table.orders"
+                                >{{ table.orders.length }} order</span
+                              >
+                              <!-- <span *ngIf="table.status == 'Reserved'">Reserved for {{ table.reserveName }}</span> -->
+                              <!-- <span *ngIf="!table.orders && table.status != 'Reserved'">max {{ table.totalPax }} pax</span> -->
+                            </div>
+                          </div>
+                          <div class="pos-checkout-table-info small">
+                            <div class="row">
+                              <div class="col-6 d-flex justify-content-center">
+                                <div class="w-20px">
+                                  <i
+                                    class="bi bi-people text-inverse text-opacity-50"
+                                  ></i>
+                                </div>
+                                <!-- <div class="w-60px">{{ table.pax }} / {{ table.totalPax }}</div> -->
+                              </div>
+                              <div class="col-6 d-flex justify-content-center">
+                                <div class="w-20px">
+                                  <i
+                                    class="bi bi-clock text-inverse text-opacity-50"
+                                  ></i>
+                                </div>
+                                <div class="w-60px">
+                                  {{ (table.totalTime) ? table.totalTime : '-'
+                                  }}
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-6 d-flex justify-content-center">
+                                <div class="w-20px">
+                                  <i
+                                    class="bi bi-receipt text-inverse text-opacity-50"
+                                  ></i>
+                                </div>
+                                <div class="w-60px">
+                                  <!-- >ETB {{ getTotalPrice(table.orders) }}</span -->
+                                  <span *ngIf="table.orders"
+                                    >ETB {{ table.totalAmount| number : "1.2-2"
+                                    }}</span
+                                  >
+                                  <span *ngIf="!table.orders">-</span>
+                                </div>
+                              </div>
+                              <div class="col-6 d-flex justify-content-center">
+                                <div class="w-20px">
+                                  <i
+                                    class="bi bi-currency-dollar text-inverse text-opacity-50"
+                                  ></i>
+                                </div>
+                                <div
+                                  class="w-60px"
+                                  [ngClass]="{ 'text-success' : table.status == 'Paid'}"
+                                >
+                                  {{ (table.status != 'Reserved') ? table.status
+                                  : '-' }}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </a>
+                      </card>
+                    </div>
+                  </ng-container>
+                  <ng-container *ngIf="tables!.length < 1">
+                    <div class="col-12 pb-3">No records found</div>
+                  </ng-container>
+                </div>
+              </div>
+            </ng-scrollbar>
+          </div>
+          <!-- END pos-counter-content -->
+
+          <!-- BEGIN pos-sidebar -->
+          <div class="pos-sidebar" id="pos-sidebar">
+            <!-- BEGIN pos-sidebar-header -->
+            <div class="pos-sidebar-header">
+              <div class="back-btn">
+                <button
+                  type="button"
+                  (click)="toggleMobileSidebar()"
+                  class="btn"
+                >
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+              </div>
+              <div class="icon my-n1">
+                <img
+                  src="/assets/img/pos/icon-table-black.svg"
+                  class="invert-dark"
+                  alt=""
+                />
+              </div>
+              <div class="title">
+                Table {{ (selectedTable && selectedTable.tableNo) ?
+                selectedTable.tableNo : '-' }}
+              </div>
+              <div class="order">
+                Order:
+                <b class="text-theme"
+                  >#{{ (selectedTable && selectedTable.orderNo) ?
+                  selectedTable.orderNo : '-' }}</b
+                >
+              </div>
+            </div>
+            <!-- END pos-sidebar-header -->
+            <hr class="m-0 opacity-3 text-inverse" />
+            <!-- BEGIN pos-sidebar-body -->
+            <ng-scrollbar class="pos-sidebar-body h-100">
+              <ng-container *ngIf="selectedTable && selectedTable.orders">
+                <div
+                  class="pos-order py-3"
+                  *ngFor="let order of selectedTable.orders"
+                >
+                  <div class="pos-order-product">
+                    <div
+                      class="img w-40px h-40px"
+                      [ngStyle]="{ backgroundImage: 'url(' + prodImageUrl + '/' + order.image + ')' }"
+                    ></div>
+                    <div class="flex-1">
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="h6 mb-1">{{ order.title }}</div>
+                          <div class="small">ETB {{ order.price }}</div>
+                          <div class="small">
+                            <div *ngFor="let option of order.options">
+                              - {{ option }}
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-2">x{{ order.quantity }}</div>
+                        <div class="col-4 text-inverse fw-bold text-end">
+                          ETB {{ ((order.price) * order.quantity) | number :
+                          "1.2-2" }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+              <ng-container *ngIf="!selectedTable.orders">
+                <div class="p-4">No records found</div>
+              </ng-container>
+              <!-- END pos-order -->
+            </ng-scrollbar>
+            <!-- END pos-sidebar-body -->
+            <!-- BEGIN pos-sidebar-footer -->
+            <div class="pos-sidebar-footer">
+              <div class="d-flex align-items-center mb-2">
+                <div>Subtotal</div>
+                <div class="flex-1 text-end h6 mb-0">
+                  <!-- ETB {{ getPrice(selectedTable.orders, 'subtotal') }} -->
+                  ETB {{selectedTable.subTotal| number : "1.2-2"}}
+                </div>
+              </div>
+              <div
+                class="d-flex align-items-center"
+                *ngFor="let tax of selectedTable.taxBreakDown"
+              >
+                <div>{{ tax.name }} ({{ tax.rate }})</div>
+
+                <div class="flex-1 text-end h6 mb-0">
+                  <!-- ETB {{ getPrice(selectedTable.orders, 'taxes') }} -->
+                  ETB {{ tax.amount }}
+                </div>
+              </div>
+              <hr />
+              <div class="d-flex align-items-center mb-2">
+                <div>Total</div>
+                <!-- ETB {{ getPrice(selectedTable.orders, 'total') }} -->
+                <div class="flex-1 text-end h5 mb-0">
+                  ETB {{ selectedTable.totalAmount| number : "1.2-2" }}
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="btn-group d-flex">
+                  <button
+                    printSectionId="receipt-print"
+                    ngxPrint
+                    class="btn btn-primary"
+                    [disabled]="!showReceipt"
+                    *ngIf="claims && claims['create_counter checkout']"
+                  >
+                    <i class="bi bi-printer fa-lg"></i
+                    ><span class="small px-2">Print</span>
+                  </button>
+                  <button
+                    class="btn btn-outline-theme rounded-0 w-150px"
+                    [disabled]="!showReceipt"
+                    (click)="completePayment(selectedTable.orderId)"
+                    *ngIf="claims && claims['create_counter checkout']"
+                  >
+                    <i class="bi bi-wallet2 fa-lg"></i>
+                    <span class="small px-2">Pay</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- END pos-sidebar-footer -->
+          </div>
+          <!-- END pos-sidebar -->
+        </div>
+      </div>
+    </div>
+    <!-- END pos-content -->
+  </card-body>
+  <!-- END pos-container -->
+</card>
+<!-- END pos -->
+
+<div
+  id="receipt-print"
+  class="receipt-pos"
+  style="margin-left: 0px"
+  *ngIf="showReceipt"
+>
+  <div class="mid">
+    <div class="info" style="align-items: center">
+      <p style="margin-left: 25%">TIN: {{salesResponse!.company!.tinnumber}}</p>
+      <hr />
+      <h4 style="margin-left: 25%; margin-bottom: 5px">
+        {{salesResponse!.company!.name}}
+      </h4>
+      <p style="margin-left: 15%">
+        {{salesResponse!.company!.address!.city}},
+        {{salesResponse!.company!.address!.country}}<br />
+        {{salesResponse!.company!.email}}<br />
+        {{salesResponse!.company!.phone!.code}}{{salesResponse!.company!.phone!.number}}<br />
+      </p>
+      <p style="float: right">
+        {{salesResponse!.orderDate | date:'yyyy-MM-dd hh:mm a'}}
+      </p>
+      <p>
+        <!-- FS No. 0002255412<br /> -->
+        <!-- {{salesResponse!.orderDate | date:'yyyy-MM-dd hh:mm a'}}<br /> -->
+        ==========Cash Invoice=========<br />
+        Ref: {{salesResponse!.transactionId}}
+        &nbsp;&nbsp;&nbsp;&nbsp;{{username}}
+      </p>
+    </div>
+  </div>
+  <hr />
+
+  <div id="bot">
+    <div id="table">
+      <table>
+        <tr class="tabletitle">
+          <td class="item" style="width: 70%; border-bottom: 1px dotted black">
+            <h5>Description</h5>
+          </td>
+          <td class="Hours" style="width: 10%; border-bottom: 1px dotted black">
+            <h5>Qty</h5>
+          </td>
+          <td class="Rate" style="width: 10%; border-bottom: 1px dotted black">
+            <!-- <h5>Price</h5> -->
+          </td>
+          <td
+            class="Amount"
+            style="width: 10%; border-bottom: 1px dotted black"
+          >
+            <h5>Amount</h5>
+          </td>
+        </tr>
+
+        <tr
+          style="border-bottom: 1px solid black"
+          class="service"
+          *ngFor="let sale of salesResponse!.menu; let i = index"
+        >
+          <td class="tableitem" style="border-bottom: 1px dotted black">
+            <p>{{sale.name}}</p>
+            <ng-container *ngFor="let item of sale.productModifiers">
+              <span>- {{item.name}}</span>
+            </ng-container>
+          </td>
+          <td class="tableitem" style="border-bottom: 1px dotted black">
+            <p>{{sale.quantity}}</p>
+          </td>
+          <td class="tableitem" style="border-bottom: 1px dotted black">
+            <!-- <p>*{{sale.priceWithModifiers}}</p> -->
+          </td>
+          <td class="tableitem" style="border-bottom: 1px dotted black">
+            <p>*{{sale.priceWithModifiers * sale.quantity}}</p>
+          </td>
+        </tr>
+
+        <ng-container *ngFor="let extra of salesResponse?.extras ">
+          <tr style="border-bottom: 1px solid black" class="service">
+            <td class="tableitem" style="border-bottom: 1px dotted black">
+              <p>{{extra.name}}</p>
+            </td>
+            <td class="tableitem" style="border-bottom: 1px dotted black">
+              <p></p>
+            </td>
+            <td class="tableitem" style="border-bottom: 1px dotted black">
+              <!-- <p>*{{extra.price}}</p> -->
+            </td>
+            <td class="tableitem" style="border-bottom: 1px dotted black">
+              <p>*{{extra.price}}</p>
+            </td>
+          </tr>
+        </ng-container>
+        <ng-container *ngFor="let tax of salesResponse?.taxBreakDown">
+          <tr class="tabletitle">
+            <td class="Rate">
+              <h5>{{tax.name}} ({{tax.rate}})</h5>
+            </td>
+            <td></td>
+            <td></td>
+            <td class="payment">
+              <!-- <h5>*{{salesResponse!.totalTax}}</h5> -->
+              <h5>*{{tax.amount}}</h5>
+            </td>
+          </tr>
+        </ng-container>
+
+        <tr class="tabletitle">
+          <td class="Rate">
+            <h4>SubTotal</h4>
+          </td>
+          <td></td>
+          <td></td>
+          <td class="payment">
+            <h4>
+              *{{salesResponse!.totalBeforeTaxAndDiscount| number : "1.2-2"}}
+            </h4>
+          </td>
+        </tr>
+
+        <tr class="tabletitle">
+          <td class="Rate">
+            <h4>Total</h4>
+          </td>
+          <td></td>
+          <td></td>
+          <td class="payment">
+            <h4>*{{salesResponse!.totalAmount| number : "1.2-2"}}</h4>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <hr />
+
+    <div id="legalcopy">
+      <h4 style="margin-left: 17%">POS - Powered by AAAIT</h4>
+      <p style="margin-left: 15%">Thank you for your business!</p>
+    </div>
+  </div>
+</div>

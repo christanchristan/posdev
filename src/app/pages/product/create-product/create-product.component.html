@@ -1,0 +1,240 @@
+<div class="container">
+  <div class="progress" *ngIf="busy">
+    <div
+      class="progress-bar progress-bar-striped progress-bar-animated"
+      role="progressbar"
+      aria-valuenow="75"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      style="width: 100%"
+    ></div>
+  </div>
+  <br />
+
+  <div class="row">
+    <div class="col-sm-1">
+      <button type="button" class="btn btn-outline-light" (click)="goBack()">
+        <h4><i class="bi bi-arrow-left"></i></h4>
+      </button>
+    </div>
+    <div class="col-sm-8">
+      <h1 class="center">Create Product</h1>
+      <br />
+    </div>
+    <div class="col-sm-2">
+      <button
+        type="submit"
+        class="btn btn-outline-primary w-100 float-right"
+        (click)="save()"
+      >
+        Save
+      </button>
+    </div>
+  </div>
+
+  <div class="form-group mb-3">
+    <form #f="ngForm" [formGroup]="form" id="productForm">
+      <div class="row">
+        <div class="col-sm-4">
+          <label for="companyId" class="form-label">Company</label>
+          <select
+            class="form-select"
+            id="companyId"
+            appSelect2
+            data-placeholder="Choose Company"
+            #companyId
+            name="companyId"
+            (onSelectionChange)="onCompanyChange($event)"
+            formControlName="companyId"
+            required
+          >
+            <option></option>
+            <option *ngFor="let company of companies" [value]="company.id">
+              {{ company.name }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <br />
+      <!-- First Row -->
+      <div class="row">
+        <div class="col-md-4">
+          <label class="form-label" for="productName">Product Name</label>
+          <input
+            type="name"
+            class="form-control"
+            id="productName"
+            placeholder="Product Name"
+            value=""
+            formControlName="name"
+          />
+          <div
+            *ngIf="!form.get('name')?.valid && form.get('name')?.touched"
+            class="help-block"
+          >
+            Name is required
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label" for="productDescription"
+            >Product Description</label
+          >
+          <input
+            type="name"
+            class="form-control"
+            id="productDescription"
+            placeholder="Product Description"
+            value=""
+            formControlName="description"
+          />
+          <div
+            *ngIf="
+              !form.get('description')?.valid &&
+              form.get('description')?.touched
+            "
+            class="help-block"
+          >
+            Description is required
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label" for="reorderLevel">Restock Level </label>
+          <input
+            type="number"
+            class="form-control"
+            id="reorderLevel"
+            placeholder="Reorder Level"
+            value=""
+            formControlName="reorderLevel"
+          />
+          <div
+            *ngIf="
+              !form.get('reorderLevel')?.valid &&
+              form.get('reorderLevel')?.touched
+            "
+            class="help-block"
+          >
+            Reorder Level is required
+          </div>
+        </div>
+      </div>
+      <br />
+
+      <!-- Second Row -->
+      <div class="row">
+        <div class="col-md-6">
+          <!-- form select -->
+          <label class="form-label" for="unitId">Unit</label>
+          <select
+            class="form-select"
+            appSelect2
+            data-placeholder="Choose Unit"
+            formControlName="unitId"
+          >
+            <!-- Iterate through unitsData to dynamically populate options -->
+            <option></option>
+
+            <option *ngFor="let unit of unitsData" [value]="unit.id">
+              {{ unit.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <!-- form select -->
+          <label class="form-label" for="categoryId">Categories</label>
+          <select
+            class="form-select"
+            appSelect2
+            data-placeholder="Choose Categories"
+            formControlName="categoryId"
+          >
+            <!-- Iterate through unitsData to dynamically populate options -->
+            <option></option>
+
+            <option
+              *ngFor="let categories of categoriesData"
+              [value]="categories.id"
+            >
+              {{ categories.name }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <br />
+
+      <!-- Third Row -->
+      <div class="row">
+        <div class="col-sm-6">
+          <label class="form-label" for="avatar">Product Avatar/Logo</label>
+          <input
+            type="file"
+            class="form-control"
+            id="avatar"
+            value=""
+            formControlName="avatar"
+            (change)="getFile($event)"
+          />
+        </div>
+      </div>
+      <br />
+
+      <!-- <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label" for="unitId">Modifiers</label>
+                    <select class="form-select" formControlName="modifiers" (change)="onModifierChange($event)">
+                    <option value="" disabled selected>Choose Modifier</option>
+                    <option *ngFor="let modifier of modifiersList" [value]="modifier.id">{{ modifier.name }}</option>
+                </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="modifiers">Product Modifiers</label>
+                    <select class="form-select" formControlName="modifiers" multiple>
+                      <option value="" disabled selected>Choose Product Modifier</option>
+                      <optgroup *ngFor="let modifier of productCreate['modifiers']" [label]="modifier.modifierId">
+                        <option *ngFor="let option of modifier.options" [value]="option.productModifierId">{{ option.name }}</option>
+                      </optgroup>
+                    </select>
+                </div>
+
+            </div> -->
+
+      <!-- <div class="row" formArrayName="modifiers">
+                <div class="col-md-12 mt-3">
+                    <button type="button" class="btn btn-success" (click)="addModifier()">Add Modifier</button>
+                </div>
+                <div class="row" formArrayName="modifiers">
+                    <div class="col-md-12 mb-3" *ngFor="let modifierGroup of modifiers.controls; let i = index" [formGroupName]="i">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <label class="form-label" for="modifierId">Modifier</label>
+                                <select class="form-select" formControlName="modifierId" (change)="onModifierChange($event, i)">
+                            <option value="" disabled selected>Choose Modifier</option>
+                            <option *ngFor="let modifier of modifiersList" [value]="modifier.id">{{ modifier.name }}</option>
+                          </select>
+                            </div>
+                            <div class="col-md-5" *ngIf="productModifiers.length > 0">
+                                <label class="form-label">Product Modifiers</label>
+                                <div *ngFor="let modifier of productModifiers; let i = index" class="form-check">
+                                    <div *ngFor="let option of modifier.options; let j = index">
+                                        <input class="form-check-input" type="checkbox" [id]="'modifier_' + i + '_option_' + j" [value]="option.productModifierId">
+                                        <label class="form-check-label" [for]="'modifier_' + i + '_option_' + j">{{ option.name }}</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-12 mt-3">
+                            <button type="button" class="btn btn-danger" (click)="removeModifier(i)">Remove Modifier</button>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div> -->
+    </form>
+  </div>
+</div>

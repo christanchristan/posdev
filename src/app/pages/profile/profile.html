@@ -1,0 +1,330 @@
+<card>
+  <card-body class="p-0">
+    <!-- BEGIN profile -->
+    <div class="profile">
+      <!-- BEGIN profile-container -->
+      <div class="profile-container">
+        <!-- BEGIN profile-sidebar -->
+        <div class="profile-sidebar">
+          <div class="desktop-sticky-top">
+            <div class="profile-img">
+              <img src="{{ imageUrl }}/{{ user?.avatar }}" alt="User Photo" />
+            </div>
+            <!-- profile info -->
+            <h4>{{user?.name}}</h4>
+            <div class="mb-3 text-inverse text-opacity-50 fw-bold mt-n2">
+              {{user?.username}}
+            </div>
+            <div
+              class="mb-3 text-inverse text-opacity-50 fw-bold mt-n2"
+              [ngClass]="{ 'activeUser': user?.status, 'inactiveUser': !user?.status }"
+            >
+              Status - {{ user?.status ? 'Active User' : 'Inactive User' }}
+            </div>
+
+            <p>{{user?.name}} Role - {{user?.role?.role}}</p>
+            <p>{{user?.name}} Store - {{user?.store?.name}}</p>
+            <p>{{user?.name}} Company - {{user?.company?.name}}</p>
+            <!-- <div class="mb-1">
+                            <i class="fa fa-map-marker-alt fa-fw text-inverse text-opacity-50"></i> New York, NY
+                        </div> -->
+            <div class="mb-3">
+              <i class="fa fa-link fa-fw text-inverse text-opacity-50"></i>
+              {{user?.username}}
+            </div>
+
+            <hr class="mt-4 mb-4" />
+
+            <!-- people-to-follow -->
+          </div>
+        </div>
+        <!-- END profile-sidebar -->
+
+        <!-- BEGIN profile-content -->
+        <div class="profile-content">
+          <ul class="profile-tab nav nav-tabs nav-tabs-v2">
+            <li class="nav-item">
+              <a
+                href="#profile-post"
+                class="nav-link active"
+                data-bs-toggle="tab"
+              >
+                <div class="nav-field">Store</div>
+                <div class="nav-value">
+                  {{ (user?.store?.name | slice:0:12) }}
+                </div>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                href="#profile-followers"
+                class="nav-link"
+                data-bs-toggle="tab"
+              >
+                <div class="nav-field">Roles</div>
+                <div class="nav-value">{{user?.role?.role | slice:0:12}}</div>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#profile-video" class="nav-link" data-bs-toggle="tab">
+                <div class="nav-field">Company</div>
+                <div class="nav-value">
+                  {{ (user?.company?.name | slice:0:12) }}
+                </div>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#profile-password" class="nav-link" data-bs-toggle="tab">
+                <div class="nav-field">Password</div>
+                <div class="nav-value">Change Password</div>
+              </a>
+            </li>
+          </ul>
+          <div class="profile-content-container">
+            <div class="row gx-4">
+              <div class="col-xl-12">
+                <div class="tab-content p-0">
+                  <!-- BEGIN tab-pane -->
+                  <div class="tab-pane fade show active" id="profile-post">
+                    <card class="mb-3">
+                      <card-body>
+                        <!-- post header -->
+                        <div class="d-flex align-items-center mb-3">
+                          <a href="javascript:;"
+                            ><img
+                              src="{{ imgUrl }}/{{ user?.store?.avatar }}"
+                              alt="User Photo"
+                              width="50"
+                              class="rounded-circle"
+                          /></a>
+                          <div class="flex-fill ps-2">
+                            <div class="fw-bold">
+                              <a
+                                href="javascript:;"
+                                class="text-decoration-none"
+                                >{{user?.store?.name}}</a
+                              >
+                              at
+                              <a
+                                href="javascript:;"
+                                class="text-decoration-none"
+                                >{{user?.store?.address?.city}},
+                                {{user?.store?.address?.country}}
+                              </a>
+                            </div>
+                            <!-- <div class="small text-inverse text-opacity-50">March 16</div> -->
+                          </div>
+                        </div>
+
+                        <!-- post content -->
+                        <p>
+                          Store Phone Number -
+                          {{user?.store?.phone?.code}}{{user?.store?.phone?.number}}
+                        </p>
+                        <div class="profile-img-list">
+                          <div class="profile-img-list-item main">
+                            <a data-lity class="profile-img-list-link"
+                              ><span class="profile-img-content"
+                                ><img
+                                  src="{{ imgUrl }}/{{ user?.store?.avatar }}"
+                                  alt="User Photo" /></span
+                            ></a>
+                          </div>
+                        </div>
+                        <hr class="mb-1" />
+                      </card-body>
+                    </card>
+                  </div>
+                  <!-- END tab-pane -->
+
+                  <!-- BEGIN tab-pane -->
+                  <div class="tab-pane fade" id="profile-followers">
+                    <div
+                      class="list-group"
+                      *ngFor="let claim of user?.role?.claims"
+                    >
+                      <div class="list-group-item d-flex align-items-center">
+                        <div class="flex-fill px-3">
+                          <div>
+                            <a
+                              href="javascript:;"
+                              class="text-inverse fw-bold text-decoration-none"
+                              >{{claim}}</a
+                            >
+                          </div>
+                          <div
+                            class="text-inverse text-opacity-50 fs-13px"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="text-center p-3">
+                      <a
+                        href="javascript:;"
+                        class="text-inverse text-decoration-none"
+                        >Show more <b class="caret"></b
+                      ></a>
+                    </div>
+                  </div>
+                  <!-- END tab-pane -->
+
+                  <!-- BEGIN tab-pane -->
+                  <!-- END tab-pane -->
+
+                  <!-- BEGIN tab-pane -->
+                  <div class="tab-pane fade" id="profile-video">
+                    <card class="mb-3">
+                      <card-body>
+                        <!-- post header -->
+                        <div class="d-flex align-items-center mb-3">
+                          <a href="javascript:;"
+                            ><img
+                              src="{{ imageCompUrl }}/{{ user?.company?.avatar }}"
+                              alt="User Photo"
+                              width="50"
+                              class="rounded-circle"
+                          /></a>
+                          <div class="flex-fill ps-2">
+                            <div class="fw-bold">
+                              <a
+                                href="javascript:;"
+                                class="text-decoration-none"
+                                >{{user?.company?.name}}</a
+                              >
+                              at
+                              <a
+                                href="javascript:;"
+                                class="text-decoration-none"
+                                >{{user?.company?.address?.city}},
+                                {{user?.company?.address?.country}}
+                              </a>
+                            </div>
+                            <div class="small text-inverse text-opacity-50">
+                              TIN - {{user?.company?.tinnumber}}
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- post content -->
+                        <p>
+                          Company Phone Number -
+                          {{user?.company?.phone?.code}}{{user?.company?.phone?.number}}
+                        </p>
+                        <p>Company Email - {{user?.company?.email}}</p>
+                        <p>Company Code - {{user?.company?.code}}</p>
+                        <p>Company Currency - {{user?.company?.currency}}</p>
+                        <p>
+                          Company Updated On - {{user?.company?.updatedOn | date
+                          : "short"}}
+                        </p>
+                        <div class="profile-img-list">
+                          <div class="profile-img-list-item main">
+                            <a data-lity class="profile-img-list-link"
+                              ><span class="profile-img-content"
+                                ><img
+                                  src="{{ imageCompUrl }}/{{ user?.company?.avatar }}"
+                                  alt="User Photo" /></span
+                            ></a>
+                          </div>
+                        </div>
+                        <hr class="mb-1" />
+                      </card-body>
+                    </card>
+                  </div>
+                  <div class="tab-pane fade" id="profile-password">
+                    <div class="progress" *ngIf="busy">
+                      <div
+                        class="progress-bar progress-bar-striped progress-bar-animated"
+                        role="progressbar"
+                        aria-valuenow="75"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        style="width: 100%"
+                      ></div>
+                    </div>
+                    <br />
+                    <card class="mb-3">
+                      <card-body>
+                        <!-- post header -->
+                        <div class="form-group mb-3">
+                          <form
+                            #f="ngForm"
+                            [formGroup]="form"
+                            id="reataurantMenuForm"
+                          >
+                            <div class="row">
+                              <div class="col-md-12">
+                                <label class="form-label" for="oldPassword"
+                                  >Old Password</label
+                                >
+                                <input
+                                  type="password"
+                                  class="form-control"
+                                  id="oldPassword"
+                                  placeholder="Old Password"
+                                  value=""
+                                  formControlName="oldPassword"
+                                />
+                              </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                              <div class="col-md-12">
+                                <label class="form-label" for="newPassword"
+                                  >New Password</label
+                                >
+                                <input
+                                  type="password"
+                                  class="form-control"
+                                  id="newPassword"
+                                  placeholder="New Password"
+                                  value=""
+                                  formControlName="newPassword"
+                                />
+                              </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                              <div class="col-md-12">
+                                <label class="form-label" for="confirmPassword"
+                                  >Confirm Password</label
+                                >
+                                <input
+                                  type="password"
+                                  class="form-control"
+                                  id="confirmPassword"
+                                  placeholder="Confirm Password"
+                                  value=""
+                                  formControlName="confirmPassword"
+                                />
+                              </div>
+                            </div>
+                            <br />
+                            <div class="col-sm-2">
+                              <button
+                                type="submit"
+                                class="btn btn-outline-primary w-100 float-right"
+                                (click)="save()"
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                        <hr class="mb-1" />
+                      </card-body>
+                    </card>
+                  </div>
+                  <!-- END tab-pane -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- END profile-content -->
+      </div>
+      <!-- END profile-container -->
+    </div>
+    <!-- END profile -->
+  </card-body>
+</card>
